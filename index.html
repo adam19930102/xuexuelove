@@ -858,6 +858,65 @@
       margin-bottom: 10px;
     }
 
+    /* Calendar Delete & Dedicated Calendar Guide */
+    .cal-tip-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: #fff7fa;
+      border: 1px dashed #ffc4d6;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #5b3b47;
+      text-align: left;
+    }
+
+    .cal-tip-title {
+      font-weight: 800;
+      color: var(--pink-deep);
+      margin-bottom: 4px;
+    }
+
+    .cal-del-details {
+      margin-bottom: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fff9fb;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.65;
+      color: #5b3b47;
+    }
+
+    .cal-del-details summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--pink-deep);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cal-del-details summary::-webkit-details-marker { display: none; }
+
+    .cal-del-details summary::after {
+      content: "展开 ▾";
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 700;
+    }
+
+    .cal-del-details[open] summary::after {
+      content: "收起 ▴";
+    }
+
+    .cal-del-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #f4c6d4;
+    }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
@@ -1309,6 +1368,13 @@
           <button class="btn btn-blue btn-sm" style="flex:1;" onclick="exportTest2MinICS()">📅 生成2分钟后日历实测</button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="start5SecPopupTest()">⏱ 5秒App内弹窗实测</button>
         </div>
+        <details class="cal-del-details">
+          <summary>🗑️ 怎么一键删除已导入的苹果日历？</summary>
+          <div class="cal-del-body">
+            <div><strong>• 已经导入在默认日历里的（不用逐天删）：</strong>点开任意一天该提醒 → 底部点 <strong>删除日程</strong> → 选 <strong>「删除所有将来日程」</strong>，整串重复提醒会一次删光。</div>
+            <div style="margin-top:6px;"><strong>• 以后实现真正一键全清（推荐）：</strong>打开苹果「日历」→ 底部 <strong>「日历」</strong> → 左下角 <strong>「添加日历」</strong>，新建专属日历 <strong>「小助手提醒」</strong>；以后导入时把目标日历选成它。想全部清空时点右侧 <strong>ⓘ → 删除日历</strong>，一秒全清且不影响你自己的其他日程（暂时不想看，取消勾选即可隐藏）。</div>
+          </div>
+        </details>
         <div id="remind-env-detail" class="card-sub" style="line-height:1.55;"></div>
       </div>
 
@@ -1587,6 +1653,12 @@
         <a class="btn btn-primary btn-block" id="ics-dl-link" href="#" download="xue-reminders.ics" style="text-decoration:none;">⬇️ 重新下载 .ics 日历文件</a>
         <a class="btn btn-mint btn-block" id="ics-open-link" href="#" target="_blank" rel="noopener" style="text-decoration:none;">📅 直接预览 / 调起日历</a>
         <button class="btn btn-blue btn-block" id="ics-share-btn" type="button" onclick="shareCurrentICS()">📤 用 iPhone 系统分享导入</button>
+      </div>
+      <div class="cal-tip-box">
+        <div class="cal-tip-title">💡 方便以后一键清空的小技巧（推荐）</div>
+        <div>1. 打开苹果「日历」→ 底部 <strong>「日历」</strong> → 左下角 <strong>「添加日历」</strong>，新建名为 <strong>小助手提醒</strong> 的日历。</div>
+        <div>2. 本次点添加时，把目标日历选成 <strong>小助手提醒</strong> 再确认导入。</div>
+        <div>3. 以后想一键全删：底部 <strong>「日历」</strong> → 点「小助手提醒」右侧 <strong>ⓘ</strong> → <strong>删除日历</strong>（暂时不想看，取消勾选即可隐藏）。</div>
       </div>
     </div>
   </div>
