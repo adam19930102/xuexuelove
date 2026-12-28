@@ -1641,7 +1641,7 @@
     </div>
   </div>
 
-  <!-- 7.5 Apple Calendar (.ics) Import Guide Modal -->
+  <!-- 7.5 Apple Calendar (.ics) Direct Preview Modal -->
   <div class="modal-backdrop" id="ics-guide-modal" onclick="backdropClose(event,'ics-guide-modal')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1650,9 +1650,7 @@
       </div>
       <div id="ics-guide-tip" class="info-box" style="margin-bottom:12px;"></div>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <a class="btn btn-primary btn-block" id="ics-dl-link" href="#" download="xue-reminders.ics" style="text-decoration:none;">⬇️ 重新下载 .ics 日历文件</a>
-        <a class="btn btn-mint btn-block" id="ics-open-link" href="#" target="_blank" rel="noopener" style="text-decoration:none;">📅 直接预览 / 调起日历</a>
-        <button class="btn btn-blue btn-block" id="ics-share-btn" type="button" onclick="shareCurrentICS()">📤 用 iPhone 系统分享导入</button>
+        <a class="btn btn-primary btn-block" id="ics-open-link" href="#" target="_blank" rel="noopener" style="text-decoration:none;">📅 直接预览 / 调起苹果日历</a>
       </div>
       <div class="cal-tip-box">
         <div class="cal-tip-title">💡 方便以后一键清空的小技巧（推荐）</div>
@@ -3134,7 +3132,7 @@
     }
 
     /****************************************************************
-     * 9. REMINDERS, IPHONE ICS EXPORT & LIVE TEST BENCH (FIXED)
+     * 9. REMINDERS, IPHONE ICS DIRECT PREVIEW & PWA SAFARI BRIDGE
      ****************************************************************/
     function isIOS() {
       return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -3164,6 +3162,22 @@
 
     function formatICSUTC(date) {
       return `${date.getUTCFullYear()}${pad2(date.getUTCMonth() + 1)}${pad2(date.getUTCDate())}T${pad2(date.getUTCHours())}${pad2(date.getUTCMinutes())}${pad2(date.getUTCSeconds())}Z`;
+    }
+
+    function utf8ToBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToUtf8(b64) {
+      let s = b64.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
     }
 
     function buildICS(calName, events) {
@@ -3199,70 +3213,38 @@
     }
 
     let lastIcsBlobUrl = null;
-    let lastIcsFile = null;
 
-    function prepareICSAsset(filename, content) {
+    function prepareICSAsset(content) {
       if (lastIcsBlobUrl) {
         try { URL.revokeObjectURL(lastIcsBlobUrl); } catch (e) {}
       }
       const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
       lastIcsBlobUrl = URL.createObjectURL(blob);
-      try {
-        lastIcsFile = new File([blob], filename, { type: 'text/calendar;charset=utf-8' });
-      } catch (e) {
-        lastIcsFile = null;
-      }
-      return { url: lastIcsBlobUrl, file: lastIcsFile };
+      return lastIcsBlobUrl;
     }
 
-    function triggerBlobDownload(url, filename) {
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+    function buildSafariBridgeUrl(filename, displayTitle, content, countHint) {
+      const payload = utf8ToBase64Url(JSON.stringify({
+        f: filename,
+        t: displayTitle,
+        h: countHint,
+        c: content
+      }));
+      const base = location.href.split('#')[0].split('?')[0];
+      return `${base}?cal=${Date.now()}#ics_import=${payload}`;
     }
 
-    async function shareCurrentICS() {
-      if (!lastIcsFile || !navigator.share) {
-        showToast('当前环境不支持系统文件分享，请点上方「下载 .ics 日历文件」');
-        return false;
-      }
-      try {
-        // 仅传 files，避免 iOS 分享菜单因带 text 被识别成纯文本
-        if (!navigator.canShare || navigator.canShare({ files: [lastIcsFile] })) {
-          await navigator.share({ files: [lastIcsFile] });
-          showToast('✅ 请在分享菜单选「日历」或「存储到文件」后点开添加');
-          return true;
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return true;
-      }
-      showToast('分享未完成，请点上方「重新下载 .ics 日历文件」');
-      return false;
-    }
-
-    async function deliverICS(filename, displayTitle, content, countHint) {
-      const { url, file } = prepareICSAsset(filename, content);
-
-      const dlLink = document.getElementById('ics-dl-link');
+    function deliverICS(filename, displayTitle, content, countHint, fromBridge) {
       const openLink = document.getElementById('ics-open-link');
-      const shareBtn = document.getElementById('ics-share-btn');
       const titleEl = document.getElementById('ics-guide-title');
       const tipEl = document.getElementById('ics-guide-tip');
 
-      dlLink.href = url;
-      dlLink.download = filename;
-      openLink.href = url;
       titleEl.textContent = `📅 导入「${displayTitle}」`;
-
-      const canFileShare = !!(file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] })));
-      shareBtn.style.display = canFileShare ? 'flex' : 'none';
+      openLink.onclick = null;
 
       // 1. 微信 / QQ 内置浏览器拦截提示
       if (isInAppBrowser()) {
+        openLink.style.display = 'none';
         tipEl.innerHTML =
           `<strong>⚠️ 当前在微信/QQ内打开，系统会拦截日历导入</strong><br>` +
           `请先点右上角 <strong>「···」</strong> → 选择 <strong>「在默认浏览器打开（Safari）」</strong>，再点击一键导入即可！`;
@@ -3270,34 +3252,81 @@
         return;
       }
 
-      // 2. iPhone 主屏幕 PWA 模式
+      // 2. iPhone 保存到桌面（Standalone PWA）模式：
+      //    苹果限制桌面独立全屏容器无法用 blob: 调起系统日历，需通过本地 # 参数拉起 Safari 视图完成预览
       if (isIOS() && isStandalonePWA()) {
-        tipEl.innerHTML =
-          `已生成 <strong>${countHint}</strong>（<code>${escapeHtml(filename)}</code>）：<br>` +
-          `1️⃣ 请在弹出的系统菜单中选 <strong>「日历」</strong>（或先点「存储到“文件”」，去“文件”App点开即可全部添加）；<br>` +
-          `2️⃣ 也可以直接用 <strong>Safari 浏览器</strong>打开本网页，点下载后一键「全部添加」更省事！`;
-        openModal('ics-guide-modal');
-        if (canFileShare) {
-          await shareCurrentICS();
+        openLink.style.display = 'flex';
+        if (!fromBridge) {
+          const bridgeUrl = buildSafariBridgeUrl(filename, displayTitle, content, countHint);
+          openLink.href = bridgeUrl;
+          openLink.target = '_blank';
+          openLink.rel = 'noopener noreferrer';
+          openLink.textContent = '📅 在 Safari 中预览并调起苹果日历';
+          tipEl.innerHTML =
+            `已准备好 <strong>${countHint}</strong>（桌面图标模式自动中转）：<br>` +
+            `1️⃣ 点下方按钮会临时拉起 <strong>Safari 预览页</strong>；<br>` +
+            `2️⃣ 在弹出页再点一次 <strong>「直接预览 / 调起苹果日历」</strong> 即可导入（若该视图内点击没弹出，点右下角 <strong>🧭 Safari 图标</strong> 切到完整 Safari 再点即可）；<br>` +
+            `3️⃣ 导入完点左上角 <strong>「完成」</strong> 即可回到桌面小助手！`;
+        } else {
+          // 极少数 iOS 版本若同源链接仍留在独立容器内，提供复制专属链接兜底
+          const fallbackUrl = location.href;
+          openLink.href = 'javascript:void(0)';
+          openLink.removeAttribute('target');
+          openLink.textContent = '📋 复制专属导入链接（去 Safari 粘贴打开）';
+          openLink.onclick = async function (e) {
+            e.preventDefault();
+            try {
+              await navigator.clipboard.writeText(fallbackUrl);
+              showToast('✅ 已复制！打开 Safari 粘贴网址即可直接预览日历');
+            } catch (err) {
+              showToast('请直接用 Safari 浏览器打开本网页后点击导入');
+            }
+          };
+          tipEl.innerHTML =
+            `当前 iOS 桌面容器限制直接拉起日历预览，点击下方按钮复制专属导入链接后，打开 <strong>Safari 浏览器</strong> 粘贴访问即可一键预览调起苹果日历！`;
         }
-        return;
-      }
-
-      // 3. iPhone Safari 浏览器（改为标准 Blob 下载 + 不提前销毁 + 备用直开按钮）
-      if (isIOS()) {
-        tipEl.innerHTML =
-          `已为你触发下载 <strong>${countHint}</strong>：<br>` +
-          `1️⃣ Safari 弹出下载确认时点 <strong>「下载」</strong>；<br>` +
-          `2️⃣ 点 Safari 地址栏的蓝色 <strong>「↓」下载图标</strong> → 点 <code>${escapeHtml(filename)}</code> → 点右上角 <strong>「全部添加」</strong> 即可导入苹果日历！<br>` +
-          `<span style="font-size:11.5px;color:var(--sub);">💡 若没弹出下载框，直接点下方绿色「直接预览 / 调起日历」或蓝色「系统分享导入」。</span>`;
-        triggerBlobDownload(url, filename);
         openModal('ics-guide-modal');
         return;
       }
 
-      // 4. 电脑 / 安卓浏览器
-      triggerBlobDownload(url, filename);
-      showToast(`✅ 已下载 ${filename}，点开文件即可导入系统日历！`);
+      // 3. Safari 浏览器 / 拉起的 Safari 视图 / 其他浏览器：只保留「直接预览 / 调起苹果日历」
+      const url = prepareICSAsset(content);
+      openLink.style.display = 'flex';
+      openLink.href = url;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener';
+      openLink.textContent = '📅 直接预览 / 调起苹果日历';
+
+      if (fromBridge) {
+        tipEl.innerHTML =
+          `已从桌面小助手同步 <strong>${countHint}</strong>：<br>` +
+          `1️⃣ 点击下方按钮即可<strong>直接预览并调起苹果日历</strong>，选好目标日历后点右上角 <strong>「全部添加」</strong>；<br>` +
+          `2️⃣ 若当前视图点击没有弹出日历，点右下角 <strong>🧭（Safari 图标）</strong> 切到完整 Safari 后再点按钮即可 100% 调起；<br>` +
+          `3️⃣ 导入完点左上角 <strong>「完成」</strong> 就能返回桌面小助手啦！`;
+      } else {
+        tipEl.innerHTML =
+          `已生成 <strong>${countHint}</strong>：<br>` +
+          `点击下方按钮即可<strong>直接预览并调起苹果日历</strong>，选好目标日历后点右上角 <strong>「全部添加」</strong> 即可完成导入！`;
+      }
+      openModal('ics-guide-modal');
+    }
+
+    function checkIncomingICSBridge() {
+      try {
+        const hash = location.hash || '';
+        if (!hash.startsWith('#ics_import=')) return;
+        const encoded = hash.slice('#ics_import='.length);
+        if (!encoded) return;
+        const data = JSON.parse(base64UrlToUtf8(encoded));
+        if (!data || !data.c) return;
+        deliverICS(
+          data.f || 'xue-reminders.ics',
+          data.t || '暖心提醒',
+          data.c,
+          data.h || '日历提醒',
+          true
+        );
+      } catch (e) {}
     }
 
     function exportCustomRemindersICS() {
@@ -3389,7 +3418,7 @@
         `当前环境：<strong>${ios ? 'iPhone' : '非iPhone'}</strong> · ` +
         `运行模式：<strong>${pwa ? '主屏幕PWA' : '浏览器标签页'}</strong> · ` +
         `音效状态：<strong>${soundUnlocked ? '已就绪' : '点击页面任意处自动解锁'}</strong>` +
-        (ios && pwa ? '<br>💡 主屏幕模式下点导入会弹出系统分享栏，选择「日历」或「存储到文件」即可添加！' : '');
+        (ios && pwa ? '<br>💡 桌面图标模式下点导入会自动拉起 Safari 预览页调起日历，导入完点左上角「完成」即可返回！' : '');
 
       const box = document.getElementById('reminder-list');
       if (!state.reminders.length) {
@@ -3746,6 +3775,7 @@
     generateAppleTouchIcon();
     renderAll();
     refreshActiveCityWeather(false);
+    checkIncomingICSBridge();
     setInterval(tickClockEngine, 1000);
   </script>
 </body>
