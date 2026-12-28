@@ -177,20 +177,131 @@
       flex-shrink: 0;
     }
 
-    /* Anniversary strip */
-    .anni-strip {
-      background: linear-gradient(90deg, #ff7597, #ffa382);
+    /* Home Love Anniversary Card */
+    .love-card {
+      background: linear-gradient(135deg, #ff6b95 0%, #ff9380 58%, #ffb48a 100%);
       color: #fff;
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      border-radius: 22px;
+      padding: 15px 16px;
+      margin-bottom: 13px;
+      box-shadow: 0 10px 24px rgba(255, 107, 149, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .love-card.celebrate {
+      background: linear-gradient(135deg, #ff5e8e 0%, #ff9259 55%, #f7b733 100%);
+      box-shadow: 0 12px 28px rgba(255, 120, 110, 0.36);
+    }
+
+    .love-card::before {
+      content: "💕";
+      position: absolute;
+      right: 12px;
+      bottom: -8px;
+      font-size: 62px;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .love-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .love-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .love-since {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .love-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .love-chip-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .love-chip-btn:active { transform: scale(0.95); }
+
+    .love-main-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 10px 0 9px;
+    }
+
+    .love-prefix {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.94;
+    }
+
+    .love-days-num {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .love-unit {
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0.95;
+    }
+
+    .love-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .love-pill {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .love-extra-link {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.34);
+      font-size: 11.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 6px 16px rgba(255, 117, 151, 0.25);
       cursor: pointer;
+      opacity: 0.95;
+      position: relative;
+      z-index: 1;
     }
 
     /* City Tabs */
@@ -314,6 +425,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .hero-desc {
@@ -1106,6 +1218,17 @@
       margin-bottom: 6px;
       font-size: 12.5px;
     }
+
+    .app-footer {
+      text-align: center;
+      padding: 6px 0 4px;
+      font-size: 11.5px;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1132,11 +1255,8 @@
         <button class="mini-link" onclick="nextWarmNote()">换一条</button>
       </div>
 
-      <!-- Anniversary quick strip -->
-      <div class="anni-strip" id="home-anni-strip" style="display:none;" onclick="switchTab('more')">
-        <span id="home-anni-text">💕 纪念日</span>
-        <span>查看 ›</span>
-      </div>
+      <!-- Home Love Anniversary Hero Card -->
+      <div class="love-card" id="home-love-card"></div>
 
       <!-- City Switcher -->
       <div class="city-strip" id="city-strip"></div>
@@ -1259,13 +1379,13 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">🧸 今日心情 & 身体小状态</div>
-          <span class="card-sub" id="mood-saved-hint">随时记录</span>
+          <span class="card-sub" id="mood-saved-hint">输入即自动保存</span>
         </div>
         <div class="mood-row" id="mood-row"></div>
         <div class="tag-wrap" id="symptom-tags"></div>
         <div class="form-row" style="margin-bottom:0;">
-          <input class="input" id="mood-note-input" placeholder="写一句今天的碎碎念（自动保存）..." />
-          <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="saveMoodNote()">保存</button>
+          <input class="input" id="mood-note-input" placeholder="写一句今天的碎碎念（自动保存）..." oninput="onMoodNoteInput()" />
+          <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="saveMoodNote(true)">保存</button>
         </div>
         <div id="mood-comfort-box" style="display:none;margin-top:10px;" class="outfit-box"></div>
       </div>
@@ -1335,7 +1455,7 @@
           <button class="btn btn-primary btn-sm" style="flex:1;" onclick="quickStartPeriodToday()">🌸 今天来了</button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="openManualPeriodModal()">✏️ 手动录入/修改</button>
         </div>
-        <button class="btn btn-blue btn-sm btn-block" onclick="exportPeriodCalendar()">📲 导出下次经期提醒到苹果日历（提前2天+当天）</button>
+        <button class="btn btn-blue btn-sm btn-block" onclick="exportPeriodCalendar()">📲 导入/更新经期提醒到苹果日历（自动覆盖旧预测）</button>
       </div>
 
       <!-- History List -->
@@ -1359,20 +1479,21 @@
         <div class="warn-box">
           <strong>为什么苹果手机锁屏时网页不会自己弹窗？</strong><br />
           这是 iOS 系统限制：网页在锁屏/后台会被暂停。想要 <strong>iPhone 锁屏 100% 准时弹窗+响铃</strong>，点下面按钮把提醒一键加入<strong>「苹果日历」</strong>即可（走苹果系统级闹钟通知，永久有效！）。<br />
-          <span style="font-size:11.5px;">👉 导入前请确认 iPhone「设置 → 通知 → 日历」已开启「允许通知 + 锁定屏幕 + 声音」。</span>
+          <span style="font-size:11.5px;">👉 现已支持<strong>修改后重新导入自动覆盖旧记录</strong>（请每次选同一个目标日历，如「小助手提醒」）。导入前请确认「设置 → 通知 → 日历」已开启通知与声音。</span>
         </div>
         <div class="btn-row" style="margin-bottom:8px;">
-          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="exportCustomRemindersICS()">📲 一键导入每日提醒到苹果日历</button>
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="exportCustomRemindersICS()">📲 一键导入 / 更新每日提醒到苹果日历</button>
         </div>
         <div class="btn-row" style="margin-bottom:8px;">
           <button class="btn btn-blue btn-sm" style="flex:1;" onclick="exportTest2MinICS()">📅 生成2分钟后日历实测</button>
           <button class="btn btn-soft btn-sm" style="flex:1;" onclick="start5SecPopupTest()">⏱ 5秒App内弹窗实测</button>
         </div>
         <details class="cal-del-details">
-          <summary>🗑️ 怎么一键删除已导入的苹果日历？</summary>
+          <summary>🗑️ 怎么自动覆盖 & 一键删除已导入的苹果日历？</summary>
           <div class="cal-del-body">
-            <div><strong>• 已经导入在默认日历里的（不用逐天删）：</strong>点开任意一天该提醒 → 底部点 <strong>删除日程</strong> → 选 <strong>「删除所有将来日程」</strong>，整串重复提醒会一次删光。</div>
-            <div style="margin-top:6px;"><strong>• 以后实现真正一键全清（推荐）：</strong>打开苹果「日历」→ 底部 <strong>「日历」</strong> → 左下角 <strong>「添加日历」</strong>，新建专属日历 <strong>「小助手提醒」</strong>；以后导入时把目标日历选成它。想全部清空时点右侧 <strong>ⓘ → 删除日历</strong>，一秒全清且不影响你自己的其他日程（暂时不想看，取消勾选即可隐藏）。</div>
+            <div><strong>• 修改提醒自动覆盖：</strong>编辑时间或文案后，再点一次「一键导入 / 更新」，导入时选<strong>与上次相同的日历</strong>，苹果日历就会直接覆盖更新，不会重复堆积（旧版导过的随机日程清一次即可）。</div>
+            <div style="margin-top:6px;"><strong>• 网页里删掉的提醒：</strong>受 iOS 限制网页无法静默删除系统日程，在苹果日历点开该提醒 → <strong>删除日程 → 删除所有将来日程</strong> 即可。</div>
+            <div style="margin-top:6px;"><strong>• 推荐新建专属日历（一秒全清）：</strong>打开苹果「日历」→ 底部 <strong>「日历」</strong> → 左下角 <strong>「添加日历」</strong>，新建 <strong>「小助手提醒」</strong>；以后都导入它。想全部清空时点右侧 <strong>ⓘ → 删除日历</strong>，不影响你自己的其他日程（暂时不想看，取消勾选即可隐藏）。</div>
           </div>
         </details>
         <div id="remind-env-detail" class="card-sub" style="line-height:1.55;"></div>
@@ -1406,9 +1527,10 @@
       <!-- Anniversaries -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">💕 纪念日 & 重要日子倒计时</div>
+          <div class="card-title">💕 恋爱纪念日 & 重要日子</div>
           <button class="btn btn-primary btn-sm" onclick="openAnniModal()">+ 添加日子</button>
         </div>
+        <div class="card-sub" style="margin-bottom:8px;">第一条「正数日」会自动作为首页恋爱纪念日大卡片展示，也可点 📅 一键导入苹果日历。</div>
         <div id="anni-list"></div>
       </div>
 
@@ -1434,11 +1556,15 @@
           所有经期、城市、打卡与纪念日都保存在手机本地，不上传任何服务器。换手机或清理 Safari 缓存前，记得先备份哦～
         </div>
         <div class="btn-row" style="margin-bottom:8px;">
-          <button class="btn btn-mint btn-sm" style="flex:1;" onclick="copyBackupData()">📋 一键复制备份码</button>
+          <button class="btn btn-mint btn-sm" style="flex:1;" onclick="copyBackupData()">📋 复制备份码</button>
           <button class="btn btn-blue btn-sm" style="flex:1;" onclick="downloadBackupFile()">⬇️ 下载备份文件</button>
         </div>
         <textarea class="textarea" id="restore-input" rows="2" placeholder="要恢复数据时，把之前复制的备份码粘贴到这里..."></textarea>
-        <button class="btn btn-soft btn-sm btn-block" style="margin-top:8px;" onclick="restoreBackupData()">♻️ 从备份码恢复数据</button>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="restoreBackupData()">♻️ 从备份码恢复</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="triggerRestoreFilePicker()">📂 从备份文件恢复</button>
+        </div>
+        <input type="file" id="restore-file-input" accept=".json,application/json,text/plain" style="display:none;" onchange="handleRestoreFileChange(event)" />
       </div>
 
       <!-- Built-in Self-Test Diagnostics -->
@@ -1447,7 +1573,13 @@
           <div class="card-title">🛠️ 一键功能自检台</div>
           <button class="btn btn-primary btn-sm" onclick="runSelfDiagnostics()">开始检测</button>
         </div>
-        <div id="diag-output" class="card-sub">点击「开始检测」，自动测试全国城市搜索、天气接口、本地存储与提醒引擎。</div>
+        <div id="diag-output" class="card-sub">点击「开始检测」，自动测试全国城市搜索、天气接口、本地存储与日历自动覆盖格式。</div>
+      </div>
+
+      <!-- Version & PWA Force Refresh -->
+      <div class="app-footer">
+        <span>🌸 雪的暖心小助手 <strong id="app-version-label">v2.5</strong></span>
+        <button class="mini-link" onclick="forceRefreshApp()">🔄 刷新最新版页面</button>
       </div>
     </section>
   </div>
@@ -1614,11 +1746,11 @@
     </div>
   </div>
 
-  <!-- 7. Anniversary Modal -->
+  <!-- 7. Anniversary Modal (Add & Edit) -->
   <div class="modal-backdrop" id="anni-modal" onclick="backdropClose(event,'anni-modal')">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">💕 添加纪念日 / 倒计时</div>
+        <div class="modal-title" id="anni-modal-title">💕 添加纪念日 / 倒计时</div>
         <button class="close-x" onclick="closeModal('anni-modal')">×</button>
       </div>
       <div style="margin-bottom:10px;">
@@ -1632,9 +1764,9 @@
       <div style="margin-bottom:14px;">
         <label style="font-size:12px;font-weight:700;">计算方式</label>
         <select class="select" id="anni-type" style="margin-top:4px;">
-          <option value="since">正数日（已经过去多少天，如恋爱纪念日）</option>
+          <option value="since">正数日（恋爱纪念日，在一起当天算第 1 天）</option>
           <option value="annual">每年循环倒计时（如生日、周年）</option>
-          <option value="countdown">单次倒计时（如下次见面、考试）</option>
+          <option value="countdown">单次倒计时（如下次见面、旅行）</option>
         </select>
       </div>
       <button class="btn btn-primary btn-block" onclick="saveAnniItem()">保存</button>
@@ -1653,10 +1785,10 @@
         <a class="btn btn-primary btn-block" id="ics-open-link" href="#" target="_blank" rel="noopener" style="text-decoration:none;">📅 直接预览 / 调起苹果日历</a>
       </div>
       <div class="cal-tip-box">
-        <div class="cal-tip-title">💡 方便以后一键清空的小技巧（推荐）</div>
-        <div>1. 打开苹果「日历」→ 底部 <strong>「日历」</strong> → 左下角 <strong>「添加日历」</strong>，新建名为 <strong>小助手提醒</strong> 的日历。</div>
-        <div>2. 本次点添加时，把目标日历选成 <strong>小助手提醒</strong> 再确认导入。</div>
-        <div>3. 以后想一键全删：底部 <strong>「日历」</strong> → 点「小助手提醒」右侧 <strong>ⓘ</strong> → <strong>删除日历</strong>（暂时不想看，取消勾选即可隐藏）。</div>
+        <div class="cal-tip-title">💡 自动覆盖 & 一键清空小技巧（推荐）</div>
+        <div>1. <strong>自动覆盖旧记录</strong>：每次点添加时，把目标日历选成<strong>同一个日历</strong>（推荐新建 <strong>小助手提醒</strong>），苹果日历就会自动覆盖更新，不会越导越多。</div>
+        <div>2. <strong>新建专属日历</strong>：苹果「日历」→ 底部 <strong>「日历」</strong> → 左下角 <strong>「添加日历」</strong> → 命名为 <strong>小助手提醒</strong>。</div>
+        <div>3. <strong>随时一秒全删</strong>：底部 <strong>「日历」</strong> → 点「小助手提醒」右侧 <strong>ⓘ</strong> → <strong>删除日历</strong>（暂时不想看，取消勾选即可隐藏）。</div>
       </div>
     </div>
   </div>
@@ -1676,6 +1808,8 @@
      * 1. BUILT-IN 430+ CHINA CITIES / DISTRICTS / COUNTIES DATABASE
      * Format: 名称|省份|纬度|经度
      ****************************************************************/
+    const APP_VERSION = 'v2.5';
+
     const CN_CITY_RAW = `
 上海松江|上海|31.03|121.23;北京|北京|39.90|116.41;朝阳|北京|39.92|116.44;海淀|北京|39.96|116.30;东城|北京|39.93|116.42;西城|北京|39.91|116.37;丰台|北京|39.86|116.29;通州|北京|39.91|116.66;顺义|北京|40.13|116.65;昌平|北京|40.22|116.23;大兴|北京|39.73|116.34;房山|北京|39.75|116.14;怀柔|北京|40.32|116.63;密云|北京|40.38|116.84;延庆|北京|40.46|115.98;
 上海|上海|31.23|121.47;浦东|上海|31.22|121.54;徐汇|上海|31.19|121.44;黄浦|上海|31.23|121.48;静安|上海|31.23|121.45;长宁|上海|31.22|121.42;普陀|上海|31.25|121.40;虹口|上海|31.26|121.51;杨浦|上海|31.26|121.53;闵行|上海|31.11|121.38;宝山|上海|31.40|121.49;嘉定|上海|31.38|121.27;金山|上海|30.74|121.34;青浦|上海|31.15|121.12;奉贤|上海|30.92|121.47;崇明|上海|31.62|121.40;
@@ -1728,7 +1862,7 @@
     ];
 
     /****************************************************************
-     * 2. STATE & STORAGE (Backward compatible with V2.2!)
+     * 2. STATE & STORAGE (100% Backward compatible with v2!)
      ****************************************************************/
     const STORAGE_KEY = 'xue_helper_pwa_v2';
 
@@ -1776,12 +1910,13 @@
         '🧸 遇到烦心事记得点一下心情小记，或者直接来找我抱抱呀！'
       ],
       anniversaries: [
-        { id: 'a1', name: '暖心小助手陪伴开始', date: formatYMD(new Date()), type: 'since' }
+        { id: 'a1', name: '我们在一起', date: formatYMD(new Date()), type: 'since' }
       ],
       todos: [
         { id: 't1', text: '今天记得喝够 8 杯温水', done: false }
       ],
-      remTriggered: {} // { 'r1_2026-12-27': true }
+      remTriggered: {}, // { 'r1_2026-12-28_08:30': true }
+      icsSeq: { daily: 0, period: 0, anni: 0, test: 0 } // Auto-increment SEQUENCE for calendar overwrite
     };
 
     const MICRO_ACTIVITIES = [
@@ -1802,6 +1937,8 @@
 
     const SYMPTOM_LIST = ['状态满分✨', '肚子疼😣', '腰酸', '犯困😴', '头晕', '怕冷🥶', '没胃口', '皮肤干'];
 
+    const LOVE_MILESTONES = [50, 100, 200, 300, 365, 500, 520, 600, 700, 800, 900, 1000, 1314, 1500, 2000, 2500, 3000, 3650, 5000, 9999];
+
     let state = loadState();
     let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth(); // 0-11
@@ -1809,11 +1946,14 @@
     let selectedCalYMD = null;
     let editingPeriodId = null;
     let editingReminderId = null;
+    let editingAnniId = null;
     let countdownEndAt = 0;
     let test5SecEndAt = 0;
     let audioCtx = null;
     let soundUnlocked = false;
     let citySearchDebounce = null;
+    let moodNoteDebounce = null;
+    let lastRenderedYMD = todayYMD();
 
     function loadState() {
       try {
@@ -1854,10 +1994,25 @@
         if (!merged.moodLogs) merged.moodLogs = {};
         if (!merged.weatherCache) merged.weatherCache = {};
         if (!merged.remTriggered) merged.remTriggered = {};
+        merged.icsSeq = Object.assign({ daily: 0, period: 0, anni: 0, test: 0 }, merged.icsSeq || {});
+        pruneOldTriggered(merged);
         return merged;
       } catch (e) {
         return deepClone(DEFAULT_STATE);
       }
+    }
+
+    function pruneOldTriggered(st) {
+      try {
+        const cutoff = addDays(todayYMD(), -3);
+        const map = st.remTriggered || {};
+        for (const k of Object.keys(map)) {
+          const m = k.match(/(\d{4}-\d{2}-\d{2})/);
+          if (m && m[1] < cutoff) {
+            delete map[k];
+          }
+        }
+      } catch (e) {}
     }
 
     function saveState() {
@@ -1900,6 +2055,17 @@
       return Math.round((parseYMD(ymd2) - parseYMD(ymd1)) / 86400000);
     }
 
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    }
+
+    function makeSafeAnnualDate(year, month0, day) {
+      if (month0 === 1 && day === 29 && !isLeapYear(year)) {
+        return new Date(year, 1, 28);
+      }
+      return new Date(year, month0, day);
+    }
+
     function escapeHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
@@ -1914,7 +2080,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+      el._t = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function openModal(id) {
@@ -2003,12 +2169,167 @@
       playWarmChime();
     }
 
-    // Unlock audio silently on first tap
     document.addEventListener('touchstart', () => { if (!soundUnlocked) unlockAudio(true); }, { once: true, passive: true });
     document.addEventListener('click', () => { if (!soundUnlocked) unlockAudio(true); }, { once: true });
 
     /****************************************************************
-     * 5. WEATHER ENGINE & NATIONWIDE CITY SEARCH
+     * 5. HOME LOVE ANNIVERSARY CARD
+     ****************************************************************/
+    function getPrimaryLoveAnni() {
+      if (!state.anniversaries.length) return null;
+      return state.anniversaries.find(a => a.type === 'since') || state.anniversaries[0];
+    }
+
+    function getLoveStats(item) {
+      const today = todayYMD();
+      const now = parseYMD(today);
+      const orig = parseYMD(item.date);
+      const rawDiff = diffDays(item.date, today);
+      const daysTogether = rawDiff + 1;
+
+      // Next anniversary
+      let targetYear = now.getFullYear();
+      let nextAnnivDate = makeSafeAnnualDate(targetYear, orig.getMonth(), orig.getDate());
+      if (nextAnnivDate < now || targetYear <= orig.getFullYear()) {
+        targetYear = Math.max(now.getFullYear() + 1, orig.getFullYear() + 1);
+        nextAnnivDate = makeSafeAnnualDate(targetYear, orig.getMonth(), orig.getDate());
+      }
+      const annivYears = targetYear - orig.getFullYear();
+      const daysToAnniv = diffDays(today, formatYMD(nextAnnivDate));
+      const isTodayAnniv = (now.getFullYear() > orig.getFullYear()) && (formatYMD(makeSafeAnnualDate(now.getFullYear(), orig.getMonth(), orig.getDate())) === today);
+      const todayAnnivNum = now.getFullYear() - orig.getFullYear();
+
+      // Next milestone
+      let milestoneHit = null;
+      let nextMilestone = null;
+      if (daysTogether > 0) {
+        if (LOVE_MILESTONES.includes(daysTogether) || (daysTogether > 1000 && daysTogether % 1000 === 0)) {
+          milestoneHit = daysTogether;
+        } else {
+          nextMilestone = LOVE_MILESTONES.find(m => m > daysTogether);
+          if (!nextMilestone) {
+            nextMilestone = Math.ceil((daysTogether + 1) / 1000) * 1000;
+          }
+        }
+      }
+
+      return {
+        rawDiff,
+        daysTogether,
+        isTodayAnniv,
+        todayAnnivNum,
+        annivYears,
+        daysToAnniv,
+        milestoneHit,
+        nextMilestone,
+        daysToMilestone: nextMilestone ? (nextMilestone - daysTogether) : 0
+      };
+    }
+
+    function renderHomeLoveCard() {
+      const box = document.getElementById('home-love-card');
+      if (!box) return;
+      const item = getPrimaryLoveAnni();
+      const others = state.anniversaries.filter(a => !item || a.id !== item.id);
+
+      if (!item) {
+        box.className = 'love-card';
+        box.innerHTML = `
+          <div class="love-top">
+            <div>
+              <div class="love-label">💕 我们的恋爱纪念日</div>
+              <div class="love-since">设置相恋起始日，每天在首页记录在一起的时光</div>
+            </div>
+            <button class="love-chip-btn" onclick="openAnniModal(null, 'since', '我们在一起')">+ 立即设置</button>
+          </div>`;
+        return;
+      }
+
+      if (item.type === 'since') {
+        const st = getLoveStats(item);
+        const celebrate = st.isTodayAnniv || !!st.milestoneHit;
+        box.className = 'love-card' + (celebrate ? ' celebrate' : '');
+
+        const mainHtml = st.rawDiff >= 0
+          ? `<div class="love-main-row">
+               <span class="love-prefix">在一起的第</span>
+               <span class="love-days-num">${st.daysTogether}</span>
+               <span class="love-unit">天 ♥</span>
+             </div>`
+          : `<div class="love-main-row">
+               <span class="love-prefix">距离约定日还有</span>
+               <span class="love-days-num">${Math.abs(st.rawDiff)}</span>
+               <span class="love-unit">天 ♥</span>
+             </div>`;
+
+        const pill1 = st.isTodayAnniv
+          ? `🎉 今天是第 ${st.todayAnnivNum} 周年纪念日！`
+          : `🎂 第 ${st.annivYears} 周年：还有 ${st.daysToAnniv} 天`;
+
+        const pill2 = st.milestoneHit
+          ? `✨ 第 ${st.milestoneHit} 天浪漫里程碑达成！`
+          : st.nextMilestone
+            ? `✨ 第 ${st.nextMilestone} 天：还有 ${st.daysToMilestone} 天`
+            : '';
+
+        const isDefaultPlaceholder = item.id === 'a1' && item.date === todayYMD();
+        const extraHtml = others.length > 0
+          ? `<div class="love-extra-link" onclick="switchTab('more')">
+               <span>📌 ${escapeHtml(others[0].name)}：${calcAnniText(others[0])}${others.length > 1 ? ` 等 ${others.length} 个日子` : ''}</span>
+               <span>全部 ›</span>
+             </div>`
+          : (isDefaultPlaceholder
+            ? `<div class="love-extra-link" onclick="openAnniModal('${item.id}')">
+                 <span>💡 点这里改成你们真正的相恋日期吧～</span>
+                 <span>去修改 ›</span>
+               </div>`
+            : '');
+
+        box.innerHTML = `
+          <div class="love-top">
+            <div>
+              <div class="love-label">💕 ${escapeHtml(item.name)}</div>
+              <div class="love-since">始于 ${item.date}</div>
+            </div>
+            <div class="love-actions">
+              <button class="love-chip-btn" onclick="openAnniModal('${item.id}')">✏️ 修改</button>
+              <button class="love-chip-btn" onclick="exportAnniCalendar('${item.id}')">📅 导日历</button>
+            </div>
+          </div>
+          ${mainHtml}
+          <div class="love-pills">
+            <span class="love-pill">${pill1}</span>
+            ${pill2 ? `<span class="love-pill">${pill2}</span>` : ''}
+          </div>
+          ${extraHtml}`;
+      } else {
+        // Fallback when first item is countdown / annual
+        const txt = calcAnniText(item);
+        const celebrate = txt.includes('今天');
+        box.className = 'love-card' + (celebrate ? ' celebrate' : '');
+        box.innerHTML = `
+          <div class="love-top">
+            <div>
+              <div class="love-label">💕 ${escapeHtml(item.name)}</div>
+              <div class="love-since">日期：${item.date}</div>
+            </div>
+            <div class="love-actions">
+              <button class="love-chip-btn" onclick="openAnniModal('${item.id}')">✏️ 修改</button>
+              <button class="love-chip-btn" onclick="exportAnniCalendar('${item.id}')">📅 导日历</button>
+            </div>
+          </div>
+          <div class="love-main-row">
+            <span class="love-days-num" style="font-size:28px;">${txt}</span>
+          </div>
+          <div class="love-extra-link" onclick="openAnniModal(null, 'since', '我们在一起')">
+            <span>💕 想在首页展示恋爱正数日？点此添加</span>
+            <span>+ 添加 ›</span>
+          </div>`;
+      }
+    }
+
+    /****************************************************************
+     * 6. WEATHER ENGINE & NATIONWIDE CITY SEARCH
      ****************************************************************/
     const WMO_MAP = {
       0: ['晴朗', '☀️'], 1: ['晴间少云', '🌤️'], 2: ['多云', '⛅'], 3: ['阴天', '☁️'],
@@ -2057,7 +2378,6 @@
         saveState();
         return data;
       } catch (e) {
-        // Retry once
         try {
           const data = await fetchWithTimeout(url, 9500);
           state.weatherCache[city.id] = { ts: Date.now(), data };
@@ -2074,7 +2394,6 @@
       if (!city) return;
       if (manual) showToast(`正在刷新 ${city.name} 天气...`);
       const res = await fetchCityWeather(city, manual);
-      // Also refresh dual partner city quietly
       const dualCities = state.cities.slice(0, 2);
       for (const c of dualCities) {
         if (c.id !== city.id) {
@@ -2102,6 +2421,16 @@
       renderWeatherPage();
     }
 
+    function getPeriodCareContext(ymd) {
+      const inPeriod = isDateInRecordedPeriod(ymd);
+      if (inPeriod) return { inPeriod: true, daysUntil: 0 };
+      const preds = getPredictedPeriods();
+      const next = preds.find(p => p.start >= ymd);
+      if (!next) return { inPeriod: false, daysUntil: null };
+      const gap = diffDays(ymd, next.start);
+      return { inPeriod: false, daysUntil: gap };
+    }
+
     function generateOutfitAndIndexes(data) {
       const cur = data.current;
       const daily = data.daily;
@@ -2113,12 +2442,14 @@
       const uv = daily.uv_index_max[0] || 0;
       const wind = cur.wind_speed_10m || 0;
       const hum = cur.relative_humidity_2m || 50;
-      const inPeriod = isDateInRecordedPeriod(todayYMD());
+      const pCtx = getPeriodCareContext(todayYMD());
+      const nearPeriod = !pCtx.inPeriod && pCtx.daysUntil !== null && pCtx.daysUntil >= 0 && pCtx.daysUntil <= 2;
 
       let adj = t;
       if (state.bodyType === 'cold') adj -= 2.5;
       if (state.bodyType === 'warm') adj += 2.5;
-      if (inPeriod) adj -= 1.5;
+      if (pCtx.inPeriod) adj -= 1.5;
+      else if (nearPeriod) adj -= 0.8;
 
       let mainTip = '';
       if (adj <= 5) mainTip = '🧥 今天超冷！羽绒服/厚大衣 + 保暖内衣 + 围巾，手脚和肚子一定要护暖～';
@@ -2133,7 +2464,22 @@
       if (rain >= 40) extras.push(`降雨概率 ${rain}%，出门包里一定带把小晴雨伞☂️`);
       if (wind >= 20) extras.push(`风有点大（${Math.round(wind)}km/h），注意防风别吹头`);
       if (uv >= 6) extras.push(`紫外线较强，防晒霜和遮阳帽安排上☀️`);
-      if (inPeriod) extras.push(`🌸 经期贴心叮嘱：别露腰露脚踝，多喝温热水、少吃生冷`);
+
+      // Period x Weather warm linkage
+      if (pCtx.inPeriod) {
+        if (t <= 15 || rain >= 40) {
+          extras.push(`🌸 经期遇上${t <= 15 ? '低温' : ''}${t <= 15 && rain >= 40 ? '+' : ''}${rain >= 40 ? '降雨' : ''}，一定要护好腰腹和脚踝，随身贴暖宝宝、多喝温热水呀！`);
+        } else {
+          extras.push(`🌸 经期贴心叮嘱：别露腰露脚踝，多喝温热水、少吃生冷`);
+        }
+      } else if (nearPeriod) {
+        const dayText = pCtx.daysUntil === 0 ? '预计就是今天' : `还有 ${pCtx.daysUntil} 天预计`;
+        if (t <= 15 || rain >= 40) {
+          extras.push(`🌸 ${dayText}进入特殊时期，今天又偏凉/有雨，提前备好卫生巾和暖宝宝、别碰冰饮哦～`);
+        } else {
+          extras.push(`🌸 ${dayText}进入经期，包里可以提前备好小物品，最近少吃冰的呀～`);
+        }
+      }
 
       const advice = mainTip + (extras.length ? '<br>• ' + extras.join('<br>• ') : '');
 
@@ -2175,16 +2521,8 @@
       // Warm Note
       document.getElementById('daily-note-text').textContent = state.warmNotes[currentNoteIdx % state.warmNotes.length] || '';
 
-      // Home anniversary strip
-      const anniStrip = document.getElementById('home-anni-strip');
-      if (state.anniversaries.length > 0) {
-        const first = state.anniversaries[0];
-        const info = calcAnniText(first);
-        document.getElementById('home-anni-text').textContent = `💕 ${first.name}：${info}`;
-        anniStrip.style.display = 'flex';
-      } else {
-        anniStrip.style.display = 'none';
-      }
+      // Home Love Anniversary Card
+      renderHomeLoveCard();
 
       // City chips
       const strip = document.getElementById('city-strip');
@@ -2203,7 +2541,18 @@
 
       const city = getActiveCity();
       document.getElementById('hero-city-name').textContent = city.name;
-      document.getElementById('hero-period-tag').style.display = isDateInRecordedPeriod(todayYMD()) ? 'inline-block' : 'none';
+
+      const pCtx = getPeriodCareContext(todayYMD());
+      const pTag = document.getElementById('hero-period-tag');
+      if (pCtx.inPeriod) {
+        pTag.textContent = '🌸 经期保暖';
+        pTag.style.display = 'inline-block';
+      } else if (pCtx.daysUntil !== null && pCtx.daysUntil >= 0 && pCtx.daysUntil <= 2) {
+        pTag.textContent = pCtx.daysUntil === 0 ? '🌸 预计今日经期' : `🌸 ${pCtx.daysUntil}天后经期`;
+        pTag.style.display = 'inline-block';
+      } else {
+        pTag.style.display = 'none';
+      }
 
       const cache = state.weatherCache[city.id];
       if (!cache || !cache.data) {
@@ -2286,7 +2635,7 @@
     }
 
     /****************************************************************
-     * 6. NATIONWIDE ARBITRARY CITY SEARCH (4-LAYER GUARANTEE)
+     * 7. NATIONWIDE ARBITRARY CITY SEARCH (4-LAYER GUARANTEE)
      ****************************************************************/
     function openCityModal() {
       document.getElementById('city-search-input').value = '';
@@ -2378,7 +2727,6 @@
 
       const tasks = [];
 
-      // Source 1: Open-Meteo Geocoding
       for (const v of queryVariants) {
         tasks.push(
           fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=10&language=zh&format=json`, 6500)
@@ -2394,7 +2742,6 @@
         );
       }
 
-      // Source 2: Komoot Photon
       tasks.push(
         fetchWithTimeout(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8`, 6500)
           .then(res => (res.features || []).map(f => {
@@ -2412,7 +2759,6 @@
           .catch(() => [])
       );
 
-      // Source 3: Nominatim
       tasks.push(
         fetchWithTimeout(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&accept-language=zh-CN&limit=8&q=${encodeURIComponent(q)}`, 6500)
           .then(res => (Array.isArray(res) ? res : []).map(item => {
@@ -2608,7 +2954,7 @@
     }
 
     /****************************************************************
-     * 7. HABITS, COUNTDOWN ALARM & MOOD CHECK-IN
+     * 8. HABITS, COUNTDOWN ALARM & MOOD CHECK-IN
      ****************************************************************/
     function renderHabitsPage() {
       const today = todayYMD();
@@ -2677,7 +3023,10 @@
         return `<button class="tag-chip ${active ? 'active' : ''}" onclick="toggleSymptom('${sym}')">${sym}</button>`;
       }).join('');
 
-      document.getElementById('mood-note-input').value = log.note || '';
+      const noteInput = document.getElementById('mood-note-input');
+      if (document.activeElement !== noteInput) {
+        noteInput.value = log.note || '';
+      }
       updateMoodComfort(log);
     }
 
@@ -2802,13 +3151,20 @@
       }
     }
 
-    function saveMoodNote() {
+    function onMoodNoteInput() {
+      document.getElementById('mood-saved-hint').textContent = '保存中...';
+      clearTimeout(moodNoteDebounce);
+      moodNoteDebounce = setTimeout(() => saveMoodNote(false), 400);
+    }
+
+    function saveMoodNote(showFeedback) {
+      clearTimeout(moodNoteDebounce);
       const today = todayYMD();
       if (!state.moodLogs[today]) state.moodLogs[today] = { mood: '', symptoms: [], note: '' };
       state.moodLogs[today].note = document.getElementById('mood-note-input').value.trim();
       saveState();
-      document.getElementById('mood-saved-hint').textContent = '今日已保存 ✓';
-      showToast('🧸 今日心情小记已保存');
+      document.getElementById('mood-saved-hint').textContent = showFeedback ? '今日已保存 ✓' : '已自动保存 ✓';
+      if (showFeedback) showToast('🧸 今日心情小记已保存');
     }
 
     function updateMoodComfort(log) {
@@ -2829,7 +3185,6 @@
       box.style.display = 'block';
     }
 
-    // Countdown Alarm (Wall-clock accurate!)
     function startCountdown(mins) {
       startCountdownSec(mins * 60);
     }
@@ -2862,7 +3217,7 @@
     }
 
     /****************************************************************
-     * 8. PERIOD TRACKER (V2.2 Overlap-Safe + Calendar Click)
+     * 9. PERIOD TRACKER (Overlap-Safe + Calendar Click)
      ****************************************************************/
     function sortPeriodsAsc() {
       state.periods.sort((a, b) => a.start.localeCompare(b.start));
@@ -2944,7 +3299,6 @@
       document.getElementById('period-avg-info').textContent =
         `周期 ${state.periodSettings.cycleLength}天 · 持续 ${state.periodSettings.periodLength}天`;
 
-      // Render calendar
       document.getElementById('cal-month-title').textContent = `${calViewYear}年${calViewMonth + 1}月`;
       const firstDay = new Date(calViewYear, calViewMonth, 1);
       const startDow = firstDay.getDay();
@@ -2971,7 +3325,6 @@
       }
       document.getElementById('cal-grid').innerHTML = html;
 
-      // Render history list (newest first)
       const histBox = document.getElementById('period-history-list');
       if (!state.periods.length) {
         histBox.innerHTML = `<div class="card-sub" style="text-align:center;padding:12px;">暂无历史记录，点日历任意日期即可补记</div>`;
@@ -3132,7 +3485,7 @@
     }
 
     /****************************************************************
-     * 9. REMINDERS, IPHONE ICS DIRECT PREVIEW & PWA SAFARI BRIDGE
+     * 10. REMINDERS, AUTO-OVERWRITE ICS & PWA SAFARI BRIDGE
      ****************************************************************/
     function isIOS() {
       return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -3180,6 +3533,14 @@
       return new TextDecoder().decode(bytes);
     }
 
+    function nextIcsSequence(groupKey) {
+      if (!state.icsSeq) state.icsSeq = { daily: 0, period: 0, anni: 0, test: 0 };
+      const next = (Number(state.icsSeq[groupKey]) || 0) + 1;
+      state.icsSeq[groupKey] = next;
+      saveState();
+      return next;
+    }
+
     function buildICS(calName, events) {
       const lines = [
         'BEGIN:VCALENDAR',
@@ -3192,8 +3553,10 @@
       const stamp = formatICSUTC(new Date());
       events.forEach((ev, idx) => {
         lines.push('BEGIN:VEVENT');
-        lines.push(`UID:${ev.uid || ('xue-' + Date.now() + '-' + idx + '@warm.local')}`);
+        lines.push(`UID:${ev.uid || ('xue-event-' + idx + '@xue-helper')}`);
         lines.push(`DTSTAMP:${stamp}`);
+        lines.push(`LAST-MODIFIED:${stamp}`);
+        if (ev.sequence != null) lines.push(`SEQUENCE:${ev.sequence}`);
         lines.push(`DTSTART:${ev.dtstart}`);
         lines.push(`DTEND:${ev.dtend}`);
         if (ev.rrule) lines.push(`RRULE:${ev.rrule}`);
@@ -3252,8 +3615,7 @@
         return;
       }
 
-      // 2. iPhone 保存到桌面（Standalone PWA）模式：
-      //    苹果限制桌面独立全屏容器无法用 blob: 调起系统日历，需通过本地 # 参数拉起 Safari 视图完成预览
+      // 2. iPhone 保存到桌面（Standalone PWA）模式：本地 # 参数拉起 Safari 视图完成预览
       if (isIOS() && isStandalonePWA()) {
         openLink.style.display = 'flex';
         if (!fromBridge) {
@@ -3263,12 +3625,11 @@
           openLink.rel = 'noopener noreferrer';
           openLink.textContent = '📅 在 Safari 中预览并调起苹果日历';
           tipEl.innerHTML =
-            `已准备好 <strong>${countHint}</strong>（桌面图标模式自动中转）：<br>` +
+            `已准备好 <strong>${countHint}</strong>（支持自动覆盖同日历旧记录）：<br>` +
             `1️⃣ 点下方按钮会临时拉起 <strong>Safari 预览页</strong>；<br>` +
             `2️⃣ 在弹出页再点一次 <strong>「直接预览 / 调起苹果日历」</strong> 即可导入（若该视图内点击没弹出，点右下角 <strong>🧭 Safari 图标</strong> 切到完整 Safari 再点即可）；<br>` +
             `3️⃣ 导入完点左上角 <strong>「完成」</strong> 即可回到桌面小助手！`;
         } else {
-          // 极少数 iOS 版本若同源链接仍留在独立容器内，提供复制专属链接兜底
           const fallbackUrl = location.href;
           openLink.href = 'javascript:void(0)';
           openLink.removeAttribute('target');
@@ -3289,7 +3650,7 @@
         return;
       }
 
-      // 3. Safari 浏览器 / 拉起的 Safari 视图 / 其他浏览器：只保留「直接预览 / 调起苹果日历」
+      // 3. Safari 浏览器 / 拉起的 Safari 视图 / 其他浏览器：仅保留「直接预览 / 调起苹果日历」
       const url = prepareICSAsset(content);
       openLink.style.display = 'flex';
       openLink.href = url;
@@ -3300,13 +3661,13 @@
       if (fromBridge) {
         tipEl.innerHTML =
           `已从桌面小助手同步 <strong>${countHint}</strong>：<br>` +
-          `1️⃣ 点击下方按钮即可<strong>直接预览并调起苹果日历</strong>，选好目标日历后点右上角 <strong>「全部添加」</strong>；<br>` +
+          `1️⃣ 点击下方按钮即可<strong>直接预览并调起苹果日历</strong>，选择与上次相同的目标日历后点右上角 <strong>「全部添加」</strong> 即可自动覆盖更新；<br>` +
           `2️⃣ 若当前视图点击没有弹出日历，点右下角 <strong>🧭（Safari 图标）</strong> 切到完整 Safari 后再点按钮即可 100% 调起；<br>` +
           `3️⃣ 导入完点左上角 <strong>「完成」</strong> 就能返回桌面小助手啦！`;
       } else {
         tipEl.innerHTML =
           `已生成 <strong>${countHint}</strong>：<br>` +
-          `点击下方按钮即可<strong>直接预览并调起苹果日历</strong>，选好目标日历后点右上角 <strong>「全部添加」</strong> 即可完成导入！`;
+          `点击下方按钮即可<strong>直接预览并调起苹果日历</strong>，选择与上次相同的目标日历后点右上角 <strong>「全部添加」</strong> 即可自动覆盖更新！`;
       }
       openModal('ics-guide-modal');
     }
@@ -3336,8 +3697,8 @@
         return;
       }
       const now = new Date();
-      const stampId = Date.now();
-      const events = activeRems.map((r, idx) => {
+      const seq = nextIcsSequence('daily');
+      const events = activeRems.map(r => {
         const parts = String(r.time || '09:00').split(':').map(Number);
         const hh = isNaN(parts[0]) ? 9 : parts[0];
         const mm = isNaN(parts[1]) ? 0 : parts[1];
@@ -3348,7 +3709,8 @@
         }
         const end = new Date(start.getTime() + 5 * 60 * 1000);
         return {
-          uid: `xue-daily-${r.id}-${stampId}-${idx}@warm.local`,
+          uid: `xue-daily-${r.id}@xue-helper`,
+          sequence: seq,
           dtstart: formatICSLocal(start),
           dtend: formatICSLocal(end),
           rrule: 'FREQ=DAILY',
@@ -3358,23 +3720,24 @@
         };
       });
       const ics = buildICS('雪的每日暖心提醒', events);
-      deliverICS('xue-daily-reminders.ics', '每日暖心提醒', ics, `${activeRems.length} 条每日循环提醒`);
+      deliverICS('xue-daily-reminders.ics', '每日暖心提醒', ics, `${activeRems.length} 条每日循环提醒（版本 v${seq}，自动覆盖旧记录）`);
     }
 
     function exportTest2MinICS() {
-      // 向上取整到下一个整分钟后再加 2 分钟，留足操作导入和锁屏的时间
       const start = new Date(Math.ceil(Date.now() / 60000) * 60000 + 2 * 60 * 1000);
       const end = new Date(start.getTime() + 5 * 60 * 1000);
       const hhmm = `${pad2(start.getHours())}:${pad2(start.getMinutes())}`;
+      const seq = nextIcsSequence('test');
       const ics = buildICS('雪的锁屏提醒测试', [{
-        uid: `xue-test-${Date.now()}@warm.local`,
+        uid: 'xue-test-2min@xue-helper',
+        sequence: seq,
         dtstart: formatICSLocal(start),
         dtend: formatICSLocal(end),
         summary: `🧪 锁屏提醒测试成功（${hhmm}）`,
         description: '雪宝贝看到这条锁屏弹窗，说明你的 iPhone 锁屏提醒已经完全配通啦！💕',
         alarms: [{ trigger: 'PT0S', desc: 'iPhone 锁屏提醒测试成功！' }]
       }]);
-      deliverICS('xue-test-reminder.ics', `${hhmm} 锁屏实测提醒`, ics, `1 条 ${hhmm} 测试提醒`);
+      deliverICS('xue-test-reminder.ics', `${hhmm} 锁屏实测提醒`, ics, `1 条 ${hhmm} 测试提醒（自动覆盖旧测试）`);
     }
 
     function exportPeriodCalendar() {
@@ -3383,13 +3746,14 @@
         showToast('请先记录至少一次经期，才能预测下次时间哦');
         return;
       }
-      const stampId = Date.now();
+      const seq = nextIcsSequence('period');
       const events = preds.slice(0, 3).map((p, idx) => {
         const d = parseYMD(p.start);
         const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0, 0);
         const end = new Date(start.getTime() + 30 * 60 * 1000);
         return {
-          uid: `xue-period-${p.start}-${stampId}-${idx}@warm.local`,
+          uid: `xue-period-slot-${idx + 1}@xue-helper`,
+          sequence: seq,
           dtstart: formatICSLocal(start),
           dtend: formatICSLocal(end),
           summary: '🌸 预计经期到来（记得备好暖宝宝）',
@@ -3401,7 +3765,47 @@
         };
       });
       const ics = buildICS('雪的经期暖心提醒', events);
-      deliverICS('xue-period-reminders.ics', '经期暖心提醒', ics, '未来 3 次经期提醒（提前2天+当天）');
+      deliverICS('xue-period-reminders.ics', '经期暖心提醒', ics, `未来 3 次经期提醒（版本 v${seq}，自动覆盖旧预测）`);
+    }
+
+    function exportAnniCalendar(id) {
+      const item = state.anniversaries.find(a => a.id === id);
+      if (!item) return;
+      const orig = parseYMD(item.date);
+      const today = todayYMD();
+      const now = parseYMD(today);
+      const seq = nextIcsSequence('anni');
+
+      let eventDate;
+      let rrule = '';
+      if (item.type === 'countdown') {
+        eventDate = new Date(orig.getFullYear(), orig.getMonth(), orig.getDate(), 9, 0, 0);
+      } else {
+        let targetYear = now.getFullYear();
+        let cand = makeSafeAnnualDate(targetYear, orig.getMonth(), orig.getDate());
+        if (cand < now) {
+          targetYear += 1;
+          cand = makeSafeAnnualDate(targetYear, orig.getMonth(), orig.getDate());
+        }
+        eventDate = new Date(cand.getFullYear(), cand.getMonth(), cand.getDate(), 9, 0, 0);
+        rrule = 'FREQ=YEARLY';
+      }
+      const end = new Date(eventDate.getTime() + 30 * 60 * 1000);
+      const ics = buildICS('雪的纪念日提醒', [{
+        uid: `xue-anni-${item.id}@xue-helper`,
+        sequence: seq,
+        dtstart: formatICSLocal(eventDate),
+        dtend: formatICSLocal(end),
+        rrule,
+        summary: `💕 ${item.name}（始于 ${item.date}）`,
+        description: `专属纪念日提醒：${item.name}，祝你们永远甜蜜开心！💕`,
+        alarms: [
+          { trigger: '-P1D', desc: `明天就是「${item.name}」啦，提前准备小惊喜哦～` },
+          { trigger: 'PT0S', desc: `今天是「${item.name}」纪念日！💕` }
+        ]
+      }]);
+      const hint = rrule ? `1 条「${item.name}」每年循环提醒（上午9点，自动覆盖）` : `1 条「${item.name}」日程提醒（上午9点）`;
+      deliverICS('xue-anniversary.ics', item.name, ics, hint);
     }
 
     function start5SecPopupTest() {
@@ -3477,7 +3881,7 @@
       saveState();
       closeModal('reminder-modal');
       renderRemindPage();
-      showToast('✅ 提醒已保存（锁屏提醒别忘了重新点一次导入苹果日历）');
+      showToast('✅ 提醒已保存！点上方「一键导入/更新」即可自动覆盖苹果日历旧记录');
     }
 
     function toggleReminder(id, val) {
@@ -3489,6 +3893,7 @@
       state.reminders = state.reminders.filter(r => r.id !== id);
       saveState();
       renderRemindPage();
+      showToast('已删除提醒（若此前已导入苹果日历，需在日历内同步删除）');
     }
 
     function testSingleReminder(id) {
@@ -3527,13 +3932,20 @@
 
       const now = new Date();
       const today = formatYMD(now);
-      const nowMin = now.getHours() * 60 + now.getMinutes();
+      if (today !== lastRenderedYMD) {
+        lastRenderedYMD = today;
+        pruneOldTriggered(state);
+        saveState();
+        renderAll();
+        refreshActiveCityWeather(false);
+      }
 
+      const nowMin = now.getHours() * 60 + now.getMinutes();
       for (const r of state.reminders) {
         if (!r.enabled) continue;
         const [hh, mm] = r.time.split(':').map(Number);
         const targetMin = hh * 60 + mm;
-        const key = `${r.id}_${today}`;
+        const key = `${r.id}_${today}_${r.time}`;
         if (!state.remTriggered[key] && nowMin >= targetMin && (nowMin - targetMin) <= 5) {
           state.remTriggered[key] = true;
           saveState();
@@ -3544,7 +3956,7 @@
     }
 
     /****************************************************************
-     * 10. MORE TAB: ANNIVERSARIES, TODOS, BACKUP & SELF-TEST
+     * 11. MORE TAB: ANNIVERSARIES, TODOS, BACKUP & SELF-TEST
      ****************************************************************/
     function calcAnniText(item) {
       const today = todayYMD();
@@ -3558,24 +3970,29 @@
       }
       const orig = parseYMD(item.date);
       const now = parseYMD(today);
-      let next = new Date(now.getFullYear(), orig.getMonth(), orig.getDate());
-      if (next < now) next = new Date(now.getFullYear() + 1, orig.getMonth(), orig.getDate());
+      let next = makeSafeAnnualDate(now.getFullYear(), orig.getMonth(), orig.getDate());
+      if (next < now) next = makeSafeAnnualDate(now.getFullYear() + 1, orig.getMonth(), orig.getDate());
       const gap = diffDays(today, formatYMD(next));
       return gap === 0 ? '就是今天 🎉' : `还有 ${gap} 天`;
     }
 
     function renderMorePage() {
       const aBox = document.getElementById('anni-list');
+      const primary = getPrimaryLoveAnni();
       if (!state.anniversaries.length) {
-        aBox.innerHTML = `<div class="card-sub" style="text-align:center;padding:10px;">点右上角添加你们的纪念日或生日吧 💕</div>`;
+        aBox.innerHTML = `<div class="card-sub" style="text-align:center;padding:10px;">点右上角添加你们的恋爱纪念日或生日吧 💕</div>`;
       } else {
         aBox.innerHTML = state.anniversaries.map(a => `
           <div class="list-item">
-            <div>
-              <div style="font-weight:800;">💕 ${escapeHtml(a.name)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;">💕 ${escapeHtml(a.name)} ${primary && primary.id === a.id ? '<span class="badge badge-local">首页展示</span>' : ''}</div>
               <div style="font-size:11.5px;color:var(--sub);margin-top:2px;">${a.date} · <strong style="color:var(--pink-deep);">${calcAnniText(a)}</strong></div>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deleteAnni('${a.id}')">删</button>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-blue btn-sm" onclick="exportAnniCalendar('${a.id}')">📅</button>
+              <button class="btn btn-soft btn-sm" onclick="openAnniModal('${a.id}')">改</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteAnni('${a.id}')">删</button>
+            </div>
           </div>
         `).join('');
       }
@@ -3594,12 +4011,18 @@
           </div>
         `).join('');
       }
+
+      const verEl = document.getElementById('app-version-label');
+      if (verEl) verEl.textContent = APP_VERSION;
     }
 
-    function openAnniModal() {
-      document.getElementById('anni-name').value = '';
-      document.getElementById('anni-date').value = todayYMD();
-      document.getElementById('anni-type').value = 'since';
+    function openAnniModal(id, presetType, presetName) {
+      editingAnniId = id || null;
+      const existing = id ? state.anniversaries.find(a => a.id === id) : null;
+      document.getElementById('anni-modal-title').textContent = existing ? '💕 修改纪念日' : '💕 添加纪念日 / 倒计时';
+      document.getElementById('anni-name').value = existing ? existing.name : (presetName || '');
+      document.getElementById('anni-date').value = existing ? existing.date : todayYMD();
+      document.getElementById('anni-type').value = existing ? existing.type : (presetType || 'since');
       openModal('anni-modal');
     }
 
@@ -3608,12 +4031,19 @@
       const date = document.getElementById('anni-date').value;
       const type = document.getElementById('anni-type').value;
       if (!name || !date) { showToast('请填写名称和日期'); return; }
-      state.anniversaries.unshift({ id: 'a_' + Date.now(), name, date, type });
+      if (editingAnniId) {
+        const idx = state.anniversaries.findIndex(a => a.id === editingAnniId);
+        if (idx >= 0) {
+          state.anniversaries[idx] = { ...state.anniversaries[idx], name, date, type };
+        }
+      } else {
+        state.anniversaries.unshift({ id: 'a_' + Date.now(), name, date, type });
+      }
       saveState();
       closeModal('anni-modal');
       renderMorePage();
       renderWeatherPage();
-      showToast('💕 纪念日已保存');
+      showToast('💕 纪念日已保存并同步到首页');
     }
 
     function deleteAnni(id) {
@@ -3681,21 +4111,50 @@
       showToast('✅ 备份文件已下载');
     }
 
+    function applyRestorePayload(raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.cities || !Array.isArray(parsed.cities)) throw new Error('invalid');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      state = loadState();
+      document.getElementById('restore-input').value = '';
+      renderAll();
+      refreshActiveCityWeather(false);
+      showToast('🎉 数据已完整恢复！');
+    }
+
     function restoreBackupData() {
       const raw = document.getElementById('restore-input').value.trim();
       if (!raw) { showToast('请先粘贴备份码'); return; }
       try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.cities || !Array.isArray(parsed.cities)) throw new Error('invalid');
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-        state = loadState();
-        document.getElementById('restore-input').value = '';
-        renderAll();
-        refreshActiveCityWeather(false);
-        showToast('🎉 数据已完整恢复！');
+        applyRestorePayload(raw);
       } catch (e) {
         showToast('⚠️ 备份码格式不正确，请确认完整复制');
       }
+    }
+
+    function triggerRestoreFilePicker() {
+      const inp = document.getElementById('restore-file-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleRestoreFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          applyRestorePayload(String(reader.result || '').trim());
+        } catch (err) {
+          showToast('⚠️ 备份文件内容无效，请选择正确的 .json 备份文件');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function forceRefreshApp() {
+      const base = location.href.split('#')[0].split('?')[0];
+      location.replace(`${base}?v=${Date.now()}`);
     }
 
     async function runSelfDiagnostics() {
@@ -3723,9 +4182,9 @@
       } catch (e) {}
       checks.push({ name: '全国任意县镇联网搜索', ok: geoOk, msg: geoOk ? '多源接口正常' : '外网偏慢（仍可用430+内置库）' });
 
-      const sampleICS = buildICS('自检', [{ dtstart: '20261227T090000', dtend: '20261227T090500', summary: '测试', description: 'OK' }]);
-      const icsOk = sampleICS.includes('BEGIN:VALARM') && sampleICS.includes('\r\n') && sampleICS.includes('TRIGGER:PT0S');
-      checks.push({ name: 'iPhone日历(.ics)格式', ok: icsOk, msg: icsOk ? '含标准VALARM准点响铃' : '异常' });
+      const sampleICS = buildICS('自检', [{ uid: 'xue-daily-r1@xue-helper', sequence: 2, dtstart: '20261228T090000', dtend: '20261228T090500', summary: '测试', description: 'OK' }]);
+      const icsOk = sampleICS.includes('BEGIN:VALARM') && sampleICS.includes('SEQUENCE:2') && sampleICS.includes('UID:xue-daily-r1@xue-helper');
+      checks.push({ name: 'iPhone日历自动覆盖格式', ok: icsOk, msg: icsOk ? '固定UID + SEQUENCE就绪' : '异常' });
 
       out.innerHTML = checks.map(c => `
         <div class="diag-item">
@@ -3736,7 +4195,7 @@
     }
 
     /****************************************************************
-     * 11. APPLE TOUCH ICON GENERATOR & INIT
+     * 12. APPLE TOUCH ICON GENERATOR, VISIBILITY REFRESH & INIT
      ****************************************************************/
     function generateAppleTouchIcon() {
       try {
@@ -3761,6 +4220,7 @@
 
     function renderAll() {
       const now = new Date();
+      lastRenderedYMD = formatYMD(now);
       const wk = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][now.getDay()];
       document.getElementById('today-subtitle').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${wk} · 贴心陪伴中`;
       renderWeatherPage();
@@ -3770,6 +4230,20 @@
       renderMorePage();
       updateSoundButton();
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const today = todayYMD();
+        if (today !== lastRenderedYMD) {
+          pruneOldTriggered(state);
+          saveState();
+          renderAll();
+          refreshActiveCityWeather(false);
+        } else {
+          updateCountdownDisplay();
+        }
+      }
+    });
 
     // Boot
     generateAppleTouchIcon();
